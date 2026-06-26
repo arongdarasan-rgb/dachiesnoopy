@@ -1,0 +1,247 @@
+/* ── Reset & Base ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --cream:  #fdf6ee;
+  --blush:  #f5c6d0;
+  --rose:   #d4617a;
+  --deep:   #7b2d42;
+  --ink:    #2e1a24;
+  --gold:   #e8a84c;
+  --soft:   #fce9ef;
+}
+
+body {
+  min-height: 100vh;
+  background: linear-gradient(160deg, #1a0a11 0%, #2e1020 50%, #1a0511 100%);
+  font-family: 'Lato', sans-serif;
+  color: var(--cream);
+  overflow-x: hidden;
+}
+
+/* ── Starfield ── */
+.stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+.star {
+  position: absolute;
+  background: white;
+  border-radius: 50%;
+  opacity: 0;
+  animation: twinkle linear infinite;
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0;   transform: scale(0.8); }
+  50%       { opacity: 0.7; transform: scale(1.2); }
+}
+
+/* ── Header ── */
+header {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 3.5rem 1rem 2rem;
+}
+
+.eyebrow {
+  font-size: 0.78rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 0.75rem;
+  opacity: 0.85;
+}
+
+h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.4rem, 6vw, 4rem);
+  font-weight: 500;
+  color: var(--cream);
+  line-height: 1.1;
+}
+
+h1 .amp {
+  font-style: italic;
+  color: var(--rose);
+}
+
+.subtitle {
+  margin-top: 0.75rem;
+  font-size: 0.95rem;
+  font-weight: 300;
+  color: var(--blush);
+  opacity: 0.8;
+}
+
+/* ── Grid ── */
+main.grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  max-width: 860px;
+  margin: 2rem auto 4rem;
+  padding: 0 1.5rem;
+}
+
+/* ── Envelope Card ── */
+.envelope-card {
+  cursor: pointer;
+  border-radius: 16px;
+  overflow: hidden;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  min-height: 200px;
+}
+
+.envelope-card:hover:not(.opened) {
+  transform: translateY(-6px) scale(1.03);
+  box-shadow: 0 16px 40px rgba(212, 97, 122, 0.4);
+}
+
+/* ── Envelope Front ── */
+.env-front {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  background: linear-gradient(160deg, #f9dde5 0%, #f5c6d0 60%, #e8a3b3 100%);
+  border-radius: 16px;
+  padding-bottom: 2rem;
+  min-height: 200px;
+  position: relative;
+  overflow: hidden;
+  border: 1.5px solid rgba(255,255,255,0.4);
+}
+
+/* Flap triangle */
+.env-flap {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 100px;
+  background: linear-gradient(170deg, #e8a3b3 0%, #d4617a 100%);
+  clip-path: polygon(0 0, 100% 0, 50% 65%);
+  transition: transform 0.5s cubic-bezier(0.34, 1.2, 0.64, 1);
+  transform-origin: top center;
+}
+
+.envelope-card.opening .env-flap {
+  transform: perspective(400px) rotateX(-160deg);
+}
+
+/* Diagonal fold lines */
+.env-front::before,
+.env-front::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  width: 55%;
+  height: 1.5px;
+  background: rgba(212, 97, 122, 0.2);
+}
+.env-front::before { left: 0;  transform-origin: bottom left;  transform: rotate(-28deg) translateY(-55px); }
+.env-front::after  { right: 0; transform-origin: bottom right; transform: rotate(28deg)  translateY(-55px); }
+
+.env-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  z-index: 1;
+  margin-top: 60px;
+}
+
+.env-heart {
+  font-size: 2.6rem;
+  animation: heartbeat 1.8s ease-in-out infinite;
+}
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); }
+  15%       { transform: scale(1.2); }
+  30%       { transform: scale(1); }
+  45%       { transform: scale(1.1); }
+}
+
+.env-hint {
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--deep);
+  opacity: 0.6;
+}
+
+/* ── Opened Photo State ── */
+.env-photo {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  background: var(--ink);
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1.5px solid rgba(212, 97, 122, 0.4);
+}
+
+.envelope-card.opened .env-front { display: none; }
+.envelope-card.opened .env-photo {
+  display: flex;
+  animation: revealPhoto 0.45s ease;
+}
+
+@keyframes revealPhoto {
+  from { opacity: 0; transform: scale(0.92); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.env-photo img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  display: block;
+}
+
+.caption {
+  padding: 0.7rem 1rem 0.2rem;
+  font-size: 0.82rem;
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  color: var(--blush);
+  text-align: center;
+}
+
+.close-btn {
+  margin: 0.4rem 0 0.7rem;
+  background: none;
+  border: 1px solid rgba(212, 97, 122, 0.5);
+  border-radius: 20px;
+  color: var(--rose);
+  font-size: 0.72rem;
+  padding: 0.28rem 0.9rem;
+  cursor: pointer;
+  letter-spacing: 0.08em;
+  transition: background 0.2s, color 0.2s;
+}
+.close-btn:hover {
+  background: var(--rose);
+  color: white;
+}
+
+/* ── Footer ── */
+footer {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 1rem 1rem 3rem;
+  font-size: 0.78rem;
+  color: var(--blush);
+  opacity: 0.55;
+  font-weight: 300;
+  letter-spacing: 0.05em;
+}
+
+/* ── Responsive ── */
+@media (max-width: 600px) {
+  main.grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  .env-front { min-height: 160px; }
+  .env-heart { font-size: 2rem; }
+}
